@@ -1,7 +1,7 @@
 import streamlit as st
 import pandas as pd
 import pickle
-import lightgbm: # needed to unpickle the model
+import lightgbm # needed to unpickle the model
 
 st.set_page_config(
     page_title="Diabetic Retinopathy Risk Prediction (Demo)", page_icon="👁️", layout="centered"
