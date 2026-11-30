@@ -118,8 +118,8 @@ Tested with Python [your version].
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/[your-username]/[your-repo].git
-   cd [your-repo]
+   git clone https://github.com/Satviki-2003/Diabetic-Retinopathy-Prediction-In-Patients.git
+   cd Diabetic-Retinopathy-Prediction-In-Patients
    ```
 2. Install dependencies:
    ```bash
@@ -131,7 +131,7 @@ Tested with Python [your version].
    streamlit run app.py
    ```
 
-To retrain, run the notebook in `notebook/` (it expects `dataset.csv`, which is [not included / included]).
+To retrain, run the notebook in `notebook/` (it expects `dataset.csv`, which is not included).
 
 ## ⚠️ Disclaimer
 
