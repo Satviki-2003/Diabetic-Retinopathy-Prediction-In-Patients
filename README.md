@@ -1,4 +1,4 @@
-# 👁️ Retinopathy Disease Risk Prediction Tool
+# 👁️ Diabetic Retinopathy Risk Prediction (Demo)
 
 <p align="left">
   <a href="https://diabetic-retinopathy-prediction-in-patients-elkiihcvnlajffbyre.streamlit.app/" target="_blank">
@@ -6,140 +6,133 @@
   </a>
 </p>
 
-An interactive Streamlit web application that uses a fine-tuned **LightGBM** classifier to assess a patient's risk of diabetic retinopathy based on basic clinical parameters.
+A Streamlit demo that uses a tuned **LightGBM** classifier to estimate a diabetic retinopathy risk label from age, blood pressure and cholesterol.
+
+> **Demo only.** The dataset was provided by the program mentors, and its original source and collection method are not documented. This project is a modeling exercise, not clinical evidence. It is not a diagnostic tool and not medical advice.
 
 ---
 
 ## 📌 Overview
 
-This machine learning tool assists in early clinical screening and risk stratification for retinopathy. By analyzing standard physiological indicators, the model calculates the probability of disease presence with a threshold tuned specifically for high sensitivity (Recall) to minimize false negatives.
+The model takes four tabular features and returns a predicted probability for the retinopathy label. A fixed decision threshold of 0.4 is applied, and the tuned LightGBM was selected because it reached the highest recall on the test set (at the cost of precision).
 
----
-## 💻 System Architecture
+## 🔄 Pipeline Overview
 
 <div align="center">
-  <img src="assets/retinopathy_architecture.png" alt="Diabetic Retinopathy System Architecture" width="100%"/>
+  <img src="assets/retinopathy_architecture.png" alt="Diabetic Retinopathy Risk Prediction pipeline" width="100%"/>
 </div>
 
----
 ## Demo
 
 ![App Demo](assets/Demo-video.gif)
 
 ---
 
-## 🏥 Clinical Context & Ecosystem Impact
+## 📈 Results
 
-### The Healthcare Challenge
-Diabetic retinopathy is a leading cause of vision loss. Early detection is critical, but primary care settings often face bottlenecks:
-* **Missed Diagnoses (False Negatives):** Failing to flag early risk can lead to delayed specialist referrals and irreversible vision deterioration.
-* **Overburdened Specialists:** Unfiltered routine screenings overwhelm ophthalmologists with low-risk cases.
+Test set: 1,200 records (20% split, `random_state=42`), 625 with the retinopathy label and 575 without.
 
-### Target Users & Workflow
-1. **Primary Care Physicians & General Practitioners:** Use the Streamlit interface during routine patient checkups to quickly screen vitals (Blood Pressure, Cholesterol, Age) and determine if an immediate referral to an ophthalmologist is warranted.
-2. **Clinical Screeners & Health Technicians:** Use the instant risk score (>40% probability threshold) to prioritize patient queues and manage diagnostic follow-up scheduling.
+**Tuned LightGBM at a 0.4 threshold:** accuracy 0.71, precision 0.66, recall 0.94.
 
-### Key Performance Indicators (KPIs)
-* **High Sensitivity (Recall Optimization):** Tuning the decision threshold to strictly minimize false negatives, ensuring high-risk patients are rarely missed.
-* **Rapid Triage:** Delivering instant, data-driven risk stratification at the point of care.
+| | Predicted: no retinopathy | Predicted: retinopathy |
+|---|---|---|
+| **Actual: no retinopathy** | 270 | 305 |
+| **Actual: retinopathy** | 40 | 585 |
+
+It caught 585 of 625 positive cases and missed 40. It also flagged 305 of 575 negative cases, so specificity is about 47%.
+
+### Model comparison (0.4 threshold)
+
+| Model | Accuracy | Precision | Recall |
+|---|---|---|---|
+| Logistic Regression | 0.74 | 0.72 | 0.83 |
+| SVC | 0.74 | 0.73 | 0.82 |
+| SVC Tuned | 0.74 | 0.71 | 0.86 |
+| Random Forest | 0.72 | 0.70 | 0.83 |
+| Random Forest Tuned | 0.74 | 0.71 | 0.86 |
+| XGBoost | 0.72 | 0.70 | 0.82 |
+| XGBoost Tuned | 0.73 | 0.70 | 0.85 |
+| LightGBM | 0.73 | 0.70 | 0.84 |
+| **LightGBM Tuned** | **0.71** | **0.66** | **0.94** |
+| KNN | 0.73 | 0.73 | 0.77 |
+| KNN Tuned | 0.74 | 0.72 | 0.81 |
+| Stacking | 0.74 | 0.72 | 0.83 |
+
+**ROC-AUC is about 0.82 to 0.83 for every tuned model**, and precision at 94% recall is 0.64 to 0.66 for all of them. So no model ranks records meaningfully better than the others. Tuned LightGBM stands out on recall because of where its operating point sits (likely the recall-tuned `scale_pos_weight`), not because it discriminates better. A simple model such as logistic regression performs comparably.
+
+**Method notes**
+- Tuned models used 5-fold grid search optimizing recall, then were scored at a fixed 0.4 threshold on the test set.
+- All models were compared on the same test set, so the reported numbers are slightly optimistic.
+
+---
+
+## ⚠️ Limitations
+
+- Undocumented data source; results are not clinical evidence.
+- Only four features (age, systolic BP, diastolic BP, cholesterol), with no retinal or glucose data.
+- Low specificity (about 47%) at the chosen threshold: many records without the label are flagged.
+- A single train/test split, with no external validation.
+- Inputs outside the training data's range can give meaningless output.
 
 ---
 
 ## 📁 Repository Structure
 
 ```text
-├── app.py                                                    # Main Streamlit application
+├── app.py                                   # Streamlit app
 ├── assets/
-│   ├── retinopathy_architecture.png                          # System Architecture
+│   ├── retinopathy_architecture.png         # Pipeline overview
+│   └── Demo-video.gif                       # App demo
 ├── notebook/
-│   ├── Diabetic_Retinopathy_prediction_In_Patients.ipynb     # Python Notebook
+│   └── Diabetic_Retinopathy_prediction_In_Patients.ipynb
 ├── Models/
-│   ├── standard_scalar.pkl                                   # Pre-trained StandardScaler object
-│   └── lgbm_tuned.pkl                                        # Fine-tuned LightGBM model artifact
-├── requirements.txt                                          # Python dependencies
-└── README.md                                                 # Project documentation
-
+│   ├── standard_scaler.pkl                  # Fitted StandardScaler
+│   └── lgbm_tuned.pkl                       # Tuned LightGBM model
+├── requirements.txt
+└── README.md
 ```
-
----
 
 ## 🛠️ Tech Stack
 
-* **Frontend UI:** Streamlit
-* **Data Handling:** Pandas
-* **Machine Learning:** LightGBM, Scikit-learn
-* **Model Serialization:** Pickle
+- **App:** Streamlit
+- **Data:** Pandas
+- **Modeling:** LightGBM, scikit-learn (XGBoost, SVC, random forest, KNN and stacking as benchmarks)
+- **Serialization:** Pickle
 
----
+## 📊 Input Features
 
-## 📊 Model & Clinical Features
+| Feature | Field | Description |
+|---|---|---|
+| Age | `age` | Years (slider range: [your range]) |
+| Systolic BP | `systolic_bp` | mmHg (input range 70 to 250) |
+| Diastolic BP | `diastolic_bp` | mmHg (input range 40 to 150) |
+| Cholesterol | `cholesterol` | mg/dL (input range 80 to 500) |
 
-The model evaluates four core patient attributes collected via the UI sidebar:
-
-| Feature Name | Field Name | Type | Description |
-| --- | --- | --- | --- |
-| **Age** | `age` | Integer | Patient age in years (1–120) |
-| **Systolic BP** | `systolic_bp` | Float | Systolic blood pressure (mmHg) |
-| **Diastolic BP** | `diastolic_bp` | Float | Diastolic blood pressure (mmHg) |
-| **Cholesterol** | `cholesterol` | Float | Total serum cholesterol (mg/dL) |
-
-### Decision Threshold
-
-* **High Risk Target (`Probability > 40%`):** Triggers a high-risk warning advising clinical follow-up and diagnostic confirmation.
-* **Low Risk (`Probability ≤ 40%`):** Reassures low risk with advice to continue routine monitoring.
+Inputs are scaled with the saved `StandardScaler`, and the app marks a record as **higher risk predicted** when the predicted probability is above 0.4 (otherwise **lower risk predicted**).
 
 ---
 
 ## 🚀 Quickstart
 
-### Prerequisites
+Tested with Python [your version].
 
-Make sure Python 3.8+ is installed on your machine.
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/[your-username]/[your-repo].git
+   cd [your-repo]
+   ```
+2. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+3. Make sure `standard_scaler.pkl` and `lgbm_tuned.pkl` are in the `Models/` folder.
+4. Run the app:
+   ```bash
+   streamlit run app.py
+   ```
 
-### Installation
+To retrain, run the notebook in `notebook/` (it expects `dataset.csv`, which is [not included / included]).
 
-1. **Clone the repository:**
-```bash
-git clone https://github.com/your-username/retinopathy-risk-prediction.git
-cd retinopathy-risk-prediction
+## ⚠️ Disclaimer
 
-```
-
-
-2. **Create and activate a virtual environment (optional but recommended):**
-```bash
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-
-```
-
-
-3. **Install dependencies:**
-```bash
-pip install -r requirements.txt
-
-```
-
-
-*If you do not have a `requirements.txt` file yet, install manually:*
-```bash
-pip install streamlit pandas lightgbm scikit-learn
-
-```
-
-
-4. **Verify model files:**
-Ensure `standard_scalar.pkl` and `lgbm_tuned.pkl` are placed inside a folder named `Models/` in the project root directory.
-5. **Run the Streamlit app:**
-```bash
-streamlit run app.py
-
-```
-
-
-
----
-
-## ⚠️ Medical Disclaimer
-
-This application is strictly for **educational and screening support purposes**. It is not intended to be a substitute for professional medical advice, diagnosis, or treatment. Always seek the advice of a qualified physician or healthcare provider for clinical decisions.
+For educational demonstration only. Not a diagnostic tool and not a substitute for professional medical advice.
