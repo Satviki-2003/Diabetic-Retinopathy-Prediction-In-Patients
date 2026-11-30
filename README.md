@@ -19,7 +19,7 @@ The model takes four tabular features and returns a predicted probability for th
 ## 🔄 Pipeline Overview
 
 <div align="center">
-  <img src="assets/retinopathy_architecture.png" alt="Diabetic Retinopathy Risk Prediction pipeline" width="100%"/>
+  <img src="assets/retinopathy_pipeline.png" alt="Diabetic Retinopathy Risk Prediction pipeline" width="100%"/>
 </div>
 
 ## Demo
