@@ -24,7 +24,7 @@ The model takes four tabular features and returns a predicted probability for th
 
 ## Demo
 
-![App Demo](assets/Demo-video.gif)
+![App Demo](assets/demo-video.gif)
 
 ---
 
