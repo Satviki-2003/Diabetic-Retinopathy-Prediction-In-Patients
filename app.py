@@ -29,7 +29,7 @@ st.info("""
 A demo ML model that estimates a diabetic retinopathy risk label from age, blood pressure and cholesterol.
 
 * **Model:** LightGBM trained on 6,000 records
-* **Test result:** 94% recall, 66% precision at a 0.4 threshold (about 47% of patients without the condition are also flagged)
+* **Test result:** 94% recall, 66% precision at a 0.4 threshold (about 53% of patients without the condition are also flagged)
 """)
 st.warning("Demo only. Trained on a dataset of undocumented origin. Not a diagnostic tool and not medical advice.")
 st.divider()
